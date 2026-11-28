@@ -1,6 +1,6 @@
 "use client"
 
-import { use, useEffect, useMemo, useRef } from "react"
+import { Component, Suspense, use, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { getImageProps } from "next/image"
 import { useFrame, useLoader, useThree } from "@react-three/fiber"
 import type { ThreeEvent } from "@react-three/fiber"
@@ -19,7 +19,7 @@ import {
 } from "three"
 
 import { HALL, type Exhibit, type Placement, type Vec3 } from "@/lib/hall"
-import { hallNav, hallStore } from "@/lib/hall-store"
+import { hallMotion, hallNav, hallStore } from "@/lib/hall-store"
 import { paintTexture } from "./painting-filter"
 import { blankCanvasTexture, fontsReady, plaqueTexture, portraitTexture, titleTexture } from "./textures"
 
@@ -56,9 +56,8 @@ function useFonts() {
  */
 export function textureUrl(src: string) {
   if (!/\.(png|jpe?g|webp)$/i.test(src)) return src
-  const small = typeof window !== "undefined" && window.innerWidth < 768
-  // getImageProps picks the 2x candidate, so this asks for 1080 or 1920 px.
-  const width = small ? 540 : 960
+  // getImageProps picks the 2x candidate, so this asks for 828 or 1920 px.
+  const width = hallMotion.lite ? 384 : 960
   return getImageProps({ src, alt: "", width, height: Math.round(width * 0.56), quality: 75 }).props.src
 }
 
@@ -104,52 +103,99 @@ function useDispose<T extends { dispose: () => void }>(value: T) {
 /* Lighting                                                             */
 /* ------------------------------------------------------------------ */
 
-/** Ceiling spot aimed at a painting. The live exhibit burns brighter. */
-function Spot({
-  from,
-  to,
-  shot,
-  base = 38,
-}: {
-  from: Vec3
-  to: Vec3
-  shot: number
-  base?: number
-}) {
-  const light = useRef<SpotLight>(null)
-  const target = useMemo(() => new Object3D(), [])
+/** The lamp hanging from the ceiling above each painting. */
+function Fixture({ at }: { at: Vec3 }) {
+  return (
+    <group position={at}>
+      <mesh material={mat.fixture} position={[0, 0.12, 0]}>
+        <cylinderGeometry args={[0.012, 0.012, 0.3]} />
+      </mesh>
+      <mesh material={mat.fixture}>
+        <cylinderGeometry args={[0.07, 0.11, 0.18, 16]} />
+      </mesh>
+    </group>
+  )
+}
 
-  useFrame((_, dt) => {
-    const l = light.current
-    if (!l) return
+/** Where the spot for one stop hangs, what it lights, and how bright. */
+export type StopLight = { from: Vec3; to: Vec3; base: number }
+
+/** One light per stop: none at the entrance (the arch has its own). */
+export function hallLights(exhibits: Exhibit[], end: number): (StopLight | null)[] {
+  const reserved = reservedPlacement(end)
+  return [
+    null,
+    ...exhibits.map((e) => ({ from: spotFor(e.placement), to: e.placement.position, base: 38 })),
+    { from: reservedSpot(end), to: reserved.position, base: 42 },
+  ]
+}
+
+/**
+ * A small, fixed set of spotlights that follows the visitor down the hall,
+ * lighting the stops around the live one. Every light costs shading work on
+ * every pixel, so a light per painting would get slower with each new
+ * project. Slot k always serves the stops where stop % size == k, so the
+ * slots never collide; a slot fades out before it moves on to its next stop.
+ * The live exhibit burns brighter.
+ */
+export function SpotPool({ lights, size }: { lights: (StopLight | null)[]; size: number }) {
+  const targets = useMemo(() => Array.from({ length: size }, () => new Object3D()), [size])
+  const refs = useRef<(SpotLight | null)[]>([])
+  /** The stop each slot is lighting, or -1. */
+  const serving = useRef<number[]>([])
+
+  useFrame((state, dt) => {
     const { active, hovered } = hallStore.get()
-    const want = base * (active === shot ? 1.35 : hovered === shot ? 1.15 : 0.75)
-    l.intensity += (want - l.intensity) * Math.min(1, dt * 3)
+    const first = Math.max(0, active - 1)
+    let moving = false
+    for (let k = 0; k < size; k++) {
+      const light = refs.current[k]
+      if (!light) continue
+      const current = serving.current[k] ?? -1
+      const stop = first + ((((k - first) % size) + size) % size)
+      const want = lights[stop] ? stop : -1
+      if (current !== want) {
+        if (current >= 0 && light.intensity > 0.5) {
+          light.intensity -= light.intensity * Math.min(1, dt * 8)
+          moving = true
+          continue
+        }
+        serving.current[k] = want
+        light.intensity = 0
+        const next = lights[want]
+        if (next) {
+          light.position.set(...next.from)
+          light.target.position.set(...next.to)
+        }
+      }
+      const lit = serving.current[k]
+      const def = lights[lit]
+      const goal = def ? def.base * (active === lit ? 1.35 : hovered === lit ? 1.15 : 0.75) : 0
+      light.intensity += (goal - light.intensity) * Math.min(1, dt * 3)
+      if (Math.abs(goal - light.intensity) > 0.05) moving = true
+    }
+    if (moving) state.invalidate()
   })
 
   return (
     <>
-      <primitive object={target} position={to} />
-      <spotLight
-        ref={light}
-        position={from}
-        target={target}
-        angle={0.5}
-        penumbra={0.75}
-        decay={2}
-        distance={0}
-        intensity={base * 0.75}
-        color="#ffe2b0"
-      />
-      {/* The fixture itself, hanging from the ceiling. */}
-      <group position={from}>
-        <mesh material={mat.fixture} position={[0, 0.12, 0]}>
-          <cylinderGeometry args={[0.012, 0.012, 0.3]} />
-        </mesh>
-        <mesh material={mat.fixture}>
-          <cylinderGeometry args={[0.07, 0.11, 0.18, 16]} />
-        </mesh>
-      </group>
+      {targets.map((target, k) => (
+        <group key={k}>
+          <primitive object={target} />
+          <spotLight
+            ref={(light: SpotLight | null) => {
+              refs.current[k] = light
+            }}
+            target={target}
+            angle={0.5}
+            penumbra={0.75}
+            decay={2}
+            distance={0}
+            intensity={0}
+            color="#ffe2b0"
+          />
+        </group>
+      ))}
     </>
   )
 }
@@ -158,6 +204,15 @@ function spotFor(p: Placement): Vec3 {
   const [x, , z] = p.position
   const [nx, , nz] = p.normal
   return [x + nx * 1.5, HALL.height - 0.45, z + nz * 1.5]
+}
+
+/** The empty frame on the far wall. */
+function reservedPlacement(end: number): Placement {
+  return { position: [0, HALL.hang + 0.15, end], normal: [0, 0, 1], rotationY: 0 }
+}
+
+function reservedSpot(end: number): Vec3 {
+  return [0, HALL.height - 0.45, end + 1.6]
 }
 
 /* ------------------------------------------------------------------ */
@@ -316,24 +371,85 @@ function IconExhibit({ exhibit, shot, icon }: { exhibit: Exhibit; shot: number; 
   return <PaintedExhibit exhibit={exhibit} shot={shot} source={source} />
 }
 
+/** Paintings that load with the hall, so the opening view is complete. */
+const EAGER = 2
+/** How many stops ahead of the visitor the next paintings start loading. */
+const AHEAD = 3
+
+/** Highest stop whose painting should be loaded. Only ever grows. */
+function useReach() {
+  const [reach, setReach] = useState(EAGER)
+  useEffect(() => {
+    const grow = () => setReach((r) => Math.max(r, hallStore.get().active + AHEAD))
+    grow()
+    return hallStore.subscribe(grow)
+  }, [])
+  return reach
+}
+
+/**
+ * Keeps one bad image path from taking down the whole hall: that exhibit
+ * hangs a blank canvas instead, and the console says which file failed.
+ */
+class PaintingBoundary extends Component<{ slug: string; fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  componentDidCatch(error: unknown) {
+    console.warn(`Hall of Fame: could not load the painting for "${this.props.slug}".`, error)
+  }
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children
+  }
+}
+
+function ExhibitPainting({ exhibit, shot }: { exhibit: Exhibit; shot: number }) {
+  const texture = useLoader(TextureLoader, textureUrl(paintingSource(exhibit)))
+  return exhibit.app.screenshots.length > 0 ? (
+    <PaintedExhibit exhibit={exhibit} shot={shot} source={texture} />
+  ) : (
+    <IconExhibit exhibit={exhibit} shot={shot} icon={texture} />
+  )
+}
+
+function MissingExhibit({ exhibit, shot }: { exhibit: Exhibit; shot: number }) {
+  const texture = useDispose(
+    useMemo(() => blankCanvasTexture(exhibit.app.name, "Picture coming soon"), [exhibit])
+  )
+  return (
+    <Framed
+      texture={texture}
+      title={exhibit.app.name}
+      byline={exhibit.app.author}
+      number={String(exhibit.index + 1).padStart(2, "0")}
+      placement={exhibit.placement}
+      shot={shot}
+      raised={false}
+    />
+  )
+}
+
 export function Paintings({ exhibits }: { exhibits: Exhibit[] }) {
   useFonts()
-  const urls = useMemo(() => exhibits.map((e) => textureUrl(paintingSource(e))), [exhibits])
-  const textures = useLoader(TextureLoader, urls)
+  const reach = useReach()
 
   return (
     <>
       {exhibits.map((exhibit, i) => {
         const shot = i + 1
+        const painting = (
+          <PaintingBoundary slug={exhibit.app.slug} fallback={<MissingExhibit exhibit={exhibit} shot={shot} />}>
+            <ExhibitPainting exhibit={exhibit} shot={shot} />
+          </PaintingBoundary>
+        )
         return (
           <group key={exhibit.app.slug}>
-            {exhibit.app.screenshots.length > 0 ? (
-              <PaintedExhibit exhibit={exhibit} shot={shot} source={textures[i]} />
-            ) : (
-              <IconExhibit exhibit={exhibit} shot={shot} icon={textures[i]} />
-            )}
+            {/* The first paintings hold back the hall's fade-in; the rest
+                appear on their own as the visitor walks towards them. */}
+            {i < EAGER ? painting : shot <= reach ? <Suspense fallback={null}>{painting}</Suspense> : null}
             <Stanchions placement={exhibit.placement} />
-            <Spot from={spotFor(exhibit.placement)} to={exhibit.placement.position} shot={shot} />
+            <Fixture at={spotFor(exhibit.placement)} />
           </group>
         )
       })}
@@ -350,11 +466,7 @@ export function ReservedFrame({ end, shot }: { end: number; shot: number }) {
       []
     )
   )
-  const placement: Placement = {
-    position: [0, HALL.hang + 0.15, end],
-    normal: [0, 0, 1],
-    rotationY: 0,
-  }
+  const placement = reservedPlacement(end)
   return (
     <>
       <Framed
@@ -366,7 +478,7 @@ export function ReservedFrame({ end, shot }: { end: number; shot: number }) {
         shot={shot}
         raised={false}
       />
-      <Spot from={[0, HALL.height - 0.45, end + 1.6]} to={placement.position} shot={shot} base={42} />
+      <Fixture at={reservedSpot(end)} />
     </>
   )
 }

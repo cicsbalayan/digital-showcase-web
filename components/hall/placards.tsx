@@ -1,10 +1,10 @@
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowDown, ArrowRight, Globe } from "lucide-react"
+import { ArrowDown, ArrowRight, Download, Globe } from "lucide-react"
 import type { ReactNode } from "react"
 
 import { GithubIcon } from "@/components/github-icon"
-import type { App } from "@/lib/apps"
+import { launchLabel, type App } from "@/lib/apps"
 import { ENTRANCE_ID, RESERVED_ID, exhibitId } from "@/lib/hall"
 import { REPO_URL } from "@/lib/constants"
 import { cn } from "@/lib/utils"
@@ -19,7 +19,7 @@ function Stop({ id, children }: { id: string; children: ReactNode }) {
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className="group/stop pointer-events-none relative flex min-h-svh flex-col justify-end px-4 pt-[50svh] pb-24 sm:px-6 lg:justify-center lg:px-12 lg:pt-24 lg:pb-24 2xl:px-24"
+      className="group/stop pointer-events-none relative z-10 flex min-h-svh scroll-mt-16 flex-col justify-end px-4 pt-[45svh] pb-36 sm:px-6 lg:justify-center lg:px-12 lg:pt-24 lg:pb-24 2xl:px-24"
     >
       {children}
     </section>
@@ -48,12 +48,12 @@ export function EntrancePlacard({ count, builders }: { count: number; builders: 
   return (
     <Stop id={ENTRANCE_ID}>
       <div className="pointer-events-auto max-w-xl">
-        <h1
+        <h2
           id={`${ENTRANCE_ID}-title`}
           className="font-display text-5xl leading-[0.95] font-semibold text-balance text-[#f6ecd2] sm:text-7xl"
         >
           The Hall of Fame
-        </h1>
+        </h2>
         <p className="mt-5 max-w-md text-base leading-relaxed text-pretty text-foreground/75">
           Every painting on these walls is an app designed, built and shipped by a student. Scroll
           to walk the hall. Each painting is filmed from its own angle, and you can switch cameras
@@ -117,8 +117,8 @@ export function ExhibitPlacard({ app, index }: { app: App; index: number }) {
           </Link>
           {app.url ? (
             <a href={app.url} target="_blank" rel="noreferrer" className={cn(ink, "border border-[#1d1a14]/25 hover:bg-[#1d1a14]/5")}>
-              <Globe className="size-4" />
-              Open app
+              {app.platform === "android" ? <Download className="size-4" /> : <Globe className="size-4" />}
+              {launchLabel(app)}
             </a>
           ) : null}
           {app.github ? (

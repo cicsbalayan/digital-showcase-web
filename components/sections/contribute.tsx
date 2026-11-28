@@ -30,7 +30,7 @@ const steps = [
     icon: Share2,
     title: "Go live",
     description:
-      "An admin reviews your PR, merges it, and your app appears in the showcase for everyone to see.",
+      "An admin reviews your PR, merges it, and your app hangs in the Hall of Fame for everyone to see.",
   },
 ]
 
@@ -129,7 +129,7 @@ const exampleJson = (
 
 export function ContributeSection() {
   return (
-    <section id="contribute" className="border-t border-border/60 bg-muted/30 py-24 sm:py-32">
+    <section id="contribute" className="scroll-mt-16 border-t border-border/60 bg-muted/30 py-24 sm:py-32">
       <div className="mx-auto w-full max-w-6xl px-6">
         <Reveal>
           <SectionHeading
@@ -201,7 +201,7 @@ export function ContributeSection() {
             <div className="border-t border-border bg-muted/40 px-6 py-5 sm:px-8">
               <p className="text-sm text-muted-foreground">
                 3 · Commit, push, and open a pull request — an admin will review and merge it. Your
-                app then appears on the Showcase page automatically.
+                app then hangs in the Hall of Fame automatically.
               </p>
             </div>
           </div>

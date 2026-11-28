@@ -18,6 +18,9 @@ const HallCanvas = dynamic(() => import("./three/hall-canvas"), {
 /** Height of the sticky navbar; a section is "on" when its top meets it. */
 const HEADER = 64
 
+/** Load the 3D scene once the hall is this many screens away. */
+const PRELOAD_SCREENS = 1.5
+
 function sectionTops(ids: string[]) {
   const tops = ids.map((id) => {
     const el = document.getElementById(id)
@@ -50,10 +53,16 @@ function useHallWiring(shots: Shot[], ids: string[], apps: App[]) {
     let layout = sectionTops(ids)
     const update = () => {
       const p = progressAt(layout.tops)
+      const y = window.scrollY
+      const vh = window.innerHeight
+      const start = layout.tops[0]
+      const middle = y + vh * 0.5
       hallMotion.progress = p
       hallStore.set({
         active: Math.round(p),
-        inside: window.scrollY + window.innerHeight * 0.5 < layout.bottom,
+        near: hallStore.get().near || y + vh * (1 + PRELOAD_SCREENS) > start,
+        visible: y + vh > start && y < layout.bottom,
+        inside: middle > start && middle < layout.bottom,
       })
     }
     const measure = () => {
@@ -88,15 +97,16 @@ function useHallWiring(shots: Shot[], ids: string[], apps: App[]) {
     }
   }, [ids, apps, router])
 
-  // Arrow keys step through exhibits; number keys jump.
+  // While in the hall: arrow keys step through exhibits, number keys jump.
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return
       if ((e.target as HTMLElement).closest("input, textarea, select, [contenteditable]")) return
       const { active, inside } = hallStore.get()
+      if (!inside) return
       if (e.key === "ArrowRight") hallNav.goTo(Math.min(active + 1, ids.length - 1))
       else if (e.key === "ArrowLeft") hallNav.goTo(Math.max(active - 1, 0))
-      else if ((e.key === "c" || e.key === "C") && inside) {
+      else if (e.key === "c" || e.key === "C") {
         hallStore.cyclePose(active, shots[active].poses.length, e.shiftKey ? -1 : 1)
       } else {
         const n = Number(e.key)
@@ -122,12 +132,15 @@ function useHallWiring(shots: Shot[], ids: string[], apps: App[]) {
 
 function Backdrop({ apps }: { apps: App[] }) {
   const ready = useHall((s) => s.ready)
-  const inside = useHall((s) => s.inside)
+  const near = useHall((s) => s.near)
+  const visible = useHall((s) => s.visible)
   return (
-    <div aria-hidden className="fixed inset-0 z-0 bg-[#070a14]">
+    // Sized to the large viewport so the canvas doesn't resize (and reallocate)
+    // every time a phone's address bar slides in or out.
+    <div aria-hidden className="fixed inset-x-0 top-0 z-0 h-screen bg-[#070a14] supports-[height:100lvh]:h-lvh">
       <div className="absolute inset-0 bg-[radial-gradient(55%_45%_at_65%_35%,rgb(201_157_69/0.16),transparent_70%),radial-gradient(45%_40%_at_20%_80%,rgb(40_60_140/0.25),transparent_70%)]" />
       <div className={cn("absolute inset-0 transition-opacity duration-1000", ready ? "opacity-100" : "opacity-0")}>
-        <HallCanvas apps={apps} paused={!inside} />
+        {near ? <HallCanvas apps={apps} paused={!visible} /> : null}
       </div>
       <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,#070a14_6%,transparent_50%)] lg:bg-[linear-gradient(to_right,rgb(7_10_20/0.8),transparent_45%)]" />
     </div>
@@ -159,7 +172,7 @@ function Viewfinder({ shots }: { shots: Shot[] }) {
       <div
         role="group"
         aria-label="Camera"
-        className="fixed top-[5.25rem] right-5 z-30 flex items-center gap-1 border border-[#e2b85a]/20 bg-[#070a14]/70 py-1 pr-1 pl-2.5 backdrop-blur-sm sm:right-8"
+        className="fixed top-[5.25rem] right-5 z-30 flex items-center gap-1 border border-[#e2b85a]/20 bg-[#070a14]/90 py-1 pr-1 pl-2.5 sm:right-8 lg:bg-[#070a14]/70 lg:backdrop-blur-sm"
       >
         <p aria-live="polite" className="flex items-baseline gap-2 font-mono text-xs whitespace-nowrap">
           <span className="text-[#e2b85a]">CAM {current + 1}</span>
@@ -224,7 +237,7 @@ function Rail({ shots }: { shots: Shot[] }) {
       className={cn(
         "fixed transition-[opacity,translate] duration-300",
         !inside && "pointer-events-none translate-y-4 opacity-0",
-        "inset-x-0 bottom-0 z-30 border-t border-[#e2b85a]/20 bg-[#070a14]/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:inset-x-auto lg:bottom-5 lg:left-1/2 lg:w-max lg:max-w-[calc(100vw-4rem)] lg:-translate-x-1/2 lg:border"
+        "inset-x-0 bottom-0 z-30 border-t border-[#e2b85a]/20 bg-[#070a14]/95 pb-[env(safe-area-inset-bottom)] lg:bg-[#070a14]/90 lg:backdrop-blur-md lg:inset-x-auto lg:bottom-5 lg:left-1/2 lg:w-max lg:max-w-[calc(100vw-4rem)] lg:-translate-x-1/2 lg:border"
       )}
     >
       <div ref={strip} className="flex gap-1 overflow-x-auto px-3 py-2 [scrollbar-width:none] lg:px-1.5 lg:py-1.5">

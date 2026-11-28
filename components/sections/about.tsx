@@ -33,7 +33,7 @@ const features = [
 
 export function AboutSection() {
   return (
-    <section id="about" className="border-t border-border/60 py-24 sm:py-32">
+    <section id="about" className="scroll-mt-16 border-t border-border/60 py-24 sm:py-32">
       <div className="mx-auto w-full max-w-6xl px-6">
         <Reveal>
           <SectionHeading

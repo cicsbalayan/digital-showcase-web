@@ -89,7 +89,7 @@ export function exhibitId(slug: string) {
   return `exhibit-${slug}`
 }
 
-export const ENTRANCE_ID = "entrance"
+export const ENTRANCE_ID = "hall-of-fame"
 export const RESERVED_ID = "your-frame"
 
 function posesFor(placement: Placement): Pose[] {

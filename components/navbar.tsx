@@ -11,7 +11,7 @@ import { REPO_URL, SITE_NAME } from "@/lib/constants"
 
 const navLinks = [
   { href: "/#home", label: "Home" },
-  { href: "/showcase", label: "Hall of Fame" },
+  { href: "/#hall-of-fame", label: "Hall of Fame" },
   { href: "/#about", label: "About" },
   { href: "/#contribute", label: "Contribute" },
 ]
@@ -20,7 +20,7 @@ export function Navbar() {
   const [open, setOpen] = useState(false)
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-border/60 bg-background/95 md:bg-background/80 md:backdrop-blur-md">
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-6">
         <Link
           href="/"
@@ -65,7 +65,7 @@ export function Navbar() {
       </div>
 
       {open ? (
-        <nav className="border-t border-border/60 bg-background/95 backdrop-blur-md md:hidden">
+        <nav className="border-t border-border/60 bg-background md:hidden">
           {navLinks.map((link) => (
             <a
               key={link.href}

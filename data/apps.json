@@ -113,20 +113,21 @@
       "createdAt": "2026-09-29"
     },
     {
-      "slug": "workflow",
-      "name": "Workflow",
-      "tagline": "CV Builder & Resume Analyzer",
-      "description": "Workflow is a unified CV Builder and Resume Analyzer that helps users create professional resumes and analyze them for ATS compatibility. Built with Next.js 16, React 19, and TypeScript, it offers a modern, intuitive interface for building, exporting, and optimizing resumes.",
-      "purpose": "To help users build professional resumes and analyze them for ATS compatibility with AI-powered insights.",
-      "target": "Job seekers, students, and professionals who want to create polished resumes and optimize them for applicant tracking systems.",
-      "howItWorks": "Use the CV Builder tab to fill in personal details, experience, education, and skills with drag-and-drop section reordering, then export as PDF or JSON. Use the Resume Analyzer tab to upload a PDF or DOCX resume, optionally paste a job description, and receive an ATS score, keyword analysis, and actionable recommendations.",
-      "icon": "/images/apps/workflow/workflow.ico",
-      "url": "",
+      "slug": "petpal",
+      "name": "PetPal",
+      "tagline": "An offline pixel pet for Android that grows from your steps.",
+      "description": "PetPal is an offline-first habit pet for Android. A personality quiz picks one of 18 pixel pets, and it only grows from things the phone can check: your real steps, and battles against friends nearby over Bluetooth or a phone hotspot. No account, no server and no internet needed.",
+      "purpose": "To give students a light, game-like push to walk more that cannot be cheated, and that works without mobile data, sign-ups or handing health data to a server.",
+      "target": "Students and casual users, especially those on limited data plans or patchy signal, who want a fun reason to walk more with friends nearby.",
+      "howItWorks": "Take the personality quiz to hatch your pet. The phone's step counter earns XP (120 XP per 1,000 steps, up to 20,000 steps a day) as your pet levels up to 100 and evolves from Egg to Baby, Kid and Adult. Battle a friend's phone in real-time 90-second fights over Bluetooth or a hotspot, in 1v1 or Duo 2v2, or fight a CPU when no one is around.",
+      "icon": "/images/apps/petpal/petpal.svg",
+      "url": "https://github.com/JasperRosales/petpal/releases/latest",
+      "platform": "android",
       "screenshots": [],
-      "github": "https://github.com/JasperRosales/workflow",
+      "github": "https://github.com/JasperRosales/petpal",
       "author": "Jasper Rosales",
       "status": "approved",
-      "createdAt": "2026-10-01"
+      "createdAt": "2026-11-29"
     }
   ]
 }

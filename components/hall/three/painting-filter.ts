@@ -170,7 +170,7 @@ const cache = new WeakMap<WebGLRenderer, Map<string, WebGLRenderTarget>>()
 
 /** Largest side of a baked painting, in pixels. */
 function maxSide() {
-  return typeof window !== "undefined" && window.innerWidth < 768 ? 1024 : 1600
+  return typeof window !== "undefined" && window.innerWidth < 768 ? 768 : 1600
 }
 
 /**

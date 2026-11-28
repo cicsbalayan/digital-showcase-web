@@ -4,14 +4,14 @@ import dynamic from "next/dynamic"
 import Link from "next/link"
 import Image from "next/image"
 import { notFound } from "next/navigation"
-import { ArrowLeft, ExternalLink, Globe } from "lucide-react"
+import { ArrowLeft, Download, ExternalLink, Globe } from "lucide-react"
 
 import { GiltFrame } from "@/components/gilt-frame"
 import { GithubIcon } from "@/components/github-icon"
 import { Navbar } from "@/components/navbar"
 import { ScreenshotLightboxWrapper } from "@/components/screenshot-lightbox-wrapper"
 import { cn } from "@/lib/utils"
-import { apps, getAppBySlug, getApprovedApps } from "@/lib/apps"
+import { apps, getAppBySlug, getApprovedApps, launchLabel } from "@/lib/apps"
 import { exhibitId } from "@/lib/hall"
 
 const SiteFooter = dynamic(() =>
@@ -78,7 +78,7 @@ export default async function AppDetailPage({
 
         <div className="relative mx-auto w-full max-w-5xl px-6 pt-12 pb-24 sm:pt-16">
           <Link
-            href={hung ? `/showcase#${exhibitId(app.slug)}` : "/showcase"}
+            href={hung ? `/#${exhibitId(app.slug)}` : "/#hall-of-fame"}
             className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-[#f3dc94]"
           >
             <ArrowLeft className="size-4" />
@@ -134,8 +134,8 @@ export default async function AppDetailPage({
                   rel="noreferrer"
                   className={cn(action, "bg-[#e2b85a] text-[#1d1a14] hover:bg-[#f3dc94]")}
                 >
-                  <Globe className="size-4" />
-                  Open app
+                  {app.platform === "android" ? <Download className="size-4" /> : <Globe className="size-4" />}
+                  {launchLabel(app)}
                 </a>
               ) : null}
               {app.github ? (

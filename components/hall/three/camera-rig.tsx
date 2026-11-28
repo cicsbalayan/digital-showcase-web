@@ -31,9 +31,14 @@ function poseOf(shots: Shot[], i: number): Pose {
  * camera eases toward it, so scrolling walks you painting to painting. At
  * each stop the camera uses the set-up the visitor picked (or the stop's
  * default), and changing it glides the camera to the new position and lens.
+ *
+ * The canvas renders on demand: the rig asks for frames while the visitor
+ * scrolls and until the camera has settled, then the scene goes still. On
+ * desktop the camera keeps a slow idle sway, which needs every frame.
  */
 export function CameraRig({ shots, end }: { shots: Shot[]; end: number }) {
   const get = useThree((s) => s.get)
+  const invalidate = useThree((s) => s.invalidate)
   const look = useMemo(() => new Vector3(...shots[0].poses[0].target), [shots])
   const pointer = useRef({ x: 0, y: 0 })
   const offset = useRef({ x: 0, y: 0 })
@@ -47,15 +52,27 @@ export function CameraRig({ shots, end }: { shots: Shot[]; end: number }) {
     camera.lookAt(look)
   }, [get, look, shots])
 
+  // Wake the scene when the visitor scrolls or anything in the hall changes.
+  useEffect(() => {
+    const wake = () => invalidate()
+    window.addEventListener("scroll", wake, { passive: true })
+    const unsubscribe = hallStore.subscribe(wake)
+    return () => {
+      window.removeEventListener("scroll", wake)
+      unsubscribe()
+    }
+  }, [invalidate])
+
   useEffect(() => {
     if (!window.matchMedia("(pointer: fine)").matches) return
     const move = (e: PointerEvent) => {
       pointer.current.x = (e.clientX / window.innerWidth) * 2 - 1
       pointer.current.y = (e.clientY / window.innerHeight) * 2 - 1
+      invalidate()
     }
     window.addEventListener("pointermove", move, { passive: true })
     return () => window.removeEventListener("pointermove", move)
-  }, [])
+  }, [invalidate])
 
   const place = (pose: Pose, pos: Vector3, tgt: Vector3, pull: number) => {
     tgt.set(...pose.target)
@@ -97,9 +114,10 @@ export function CameraRig({ shots, end }: { shots: Shot[]; end: number }) {
     wantLook.lerpVectors(ta, tb, f)
     const wantFov = Math.min(75, (lensToFov(from.lens) * (1 - f) + lensToFov(to.lens) * f) * widen)
 
+    const sway = !hallMotion.reduced && !hallMotion.lite
     if (!hallMotion.reduced) {
       const d = wantPos.distanceTo(wantLook)
-      const t = state.clock.elapsedTime
+      const t = sway ? state.clock.elapsedTime : 0
       wantPos.x += pointer.current.x * 0.035 * d + Math.sin(t * 0.45) * 0.008 * d
       wantPos.y += -pointer.current.y * 0.025 * d + Math.sin(t * 0.31) * 0.006 * d
     }
@@ -112,6 +130,14 @@ export function CameraRig({ shots, end }: { shots: Shot[]; end: number }) {
       camera.fov += (wantFov - camera.fov) * ease
       camera.updateProjectionMatrix()
     }
+
+    const settling =
+      camera.position.distanceToSquared(wantPos) > 4e-6 ||
+      look.distanceToSquared(wantLook) > 4e-6 ||
+      Math.abs(camera.fov - wantFov) > 0.01 ||
+      Math.abs(offset.current.x - wantX) > 0.5 ||
+      Math.abs(offset.current.y - wantY) > 0.5
+    if (sway || settling) state.invalidate()
   })
 
   return null

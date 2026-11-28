@@ -1,9 +1,8 @@
 "use client"
 
 import { motion, type Variants } from "motion/react"
-import { ArrowRight } from "lucide-react"
+import { ArrowDown, ArrowRight } from "lucide-react"
 
-import { GithubIcon } from "@/components/github-icon"
 import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { REPO_URL } from "@/lib/constants"
@@ -22,9 +21,9 @@ const item: Variants = {
   show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.21, 0.47, 0.32, 0.98] } },
 }
 
-export function Hero() {
+export function Hero({ count }: { count: number }) {
   return (
-    <section id="home" className="relative overflow-hidden">
+    <section id="home" className="relative isolate overflow-hidden">
       {/* Decorative background */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute inset-0 bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] bg-[size:56px_56px] opacity-40 [mask-image:radial-gradient(ellipse_70%_60%_at_50%_0%,#000_60%,transparent_100%)]" />
@@ -49,7 +48,7 @@ export function Hero() {
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-60" />
               <span className="relative inline-flex size-2 rounded-full bg-primary" />
             </span>
-            Open to all students — start contributing
+            {count} student {count === 1 ? "project" : "projects"} on display · open to all
           </motion.a>
 
           <motion.h1
@@ -77,20 +76,18 @@ export function Hero() {
             className="mt-9 flex flex-wrap items-center justify-center gap-3"
           >
             <a
-              href="#contribute"
+              href="#hall-of-fame"
               className={cn(buttonVariants({ size: "lg" }), "rounded-full px-6")}
+            >
+              Walk the Hall of Fame
+              <ArrowDown />
+            </a>
+            <a
+              href="#contribute"
+              className={cn(buttonVariants({ variant: "outline", size: "lg" }), "rounded-full px-6")}
             >
               Start contributing
               <ArrowRight />
-            </a>
-            <a
-              href={REPO_URL}
-              target="_blank"
-              rel="noreferrer"
-              className={cn(buttonVariants({ variant: "outline", size: "lg" }), "rounded-full px-6")}
-            >
-              <GithubIcon />
-              View the repo
             </a>
           </motion.div>
 

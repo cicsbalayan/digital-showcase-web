@@ -1,11 +1,11 @@
 import Link from "next/link"
 import Image from "next/image"
-import { ArrowUpRight, Globe } from "lucide-react"
+import { ArrowUpRight, Download, Globe } from "lucide-react"
 
 import { Card, CardContent } from "@/components/ui/card"
 import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import type { App } from "@/lib/apps"
+import { launchLabel, type App } from "@/lib/apps"
 
 export function AppCard({ app }: { app: App }) {
   return (
@@ -46,8 +46,8 @@ export function AppCard({ app }: { app: App }) {
                 rel="noreferrer"
                 className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "rounded-full text-xs")}
               >
-                <Globe className="size-3.5" />
-                Open app
+                {app.platform === "android" ? <Download className="size-3.5" /> : <Globe className="size-3.5" />}
+                {launchLabel(app)}
               </a>
             ) : null}
           </div>
