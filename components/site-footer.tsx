@@ -4,7 +4,6 @@ import { REPO_URL, SITE_NAME } from "@/lib/constants"
 
 const footerLinks = [
   { href: "/#hall-of-fame", label: "Hall of Fame" },
-  { href: "/#about", label: "About" },
   { href: "/#contribute", label: "Contribute" },
   { href: REPO_URL, label: "GitHub", external: true },
 ]

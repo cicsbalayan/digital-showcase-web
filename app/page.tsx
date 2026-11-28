@@ -1,16 +1,10 @@
 import { Suspense } from "react"
 import dynamic from "next/dynamic"
 
-import { AppCard } from "@/components/app-card"
 import { HallStage } from "@/components/hall/hall-stage"
 import { EntrancePlacard, ExhibitPlacard, ReservedPlacard } from "@/components/hall/placards"
 import { Navbar } from "@/components/navbar"
-import { SectionHeading } from "@/components/section-heading"
 import { countBuilders, getApprovedApps } from "@/lib/apps"
-
-const AboutSection = dynamic(() =>
-  import("@/components/sections/about").then((module) => module.AboutSection)
-)
 
 const ContributeSection = dynamic(() =>
   import("@/components/sections/contribute").then((module) => module.ContributeSection)
@@ -50,23 +44,6 @@ export default function Page() {
             aria-hidden
             className="pointer-events-none absolute inset-x-0 -top-32 h-32 bg-gradient-to-t from-background to-transparent"
           />
-          <section id="catalogue" className="scroll-mt-16">
-            <div className="mx-auto w-full max-w-6xl px-6 py-24">
-              <SectionHeading
-                eyebrow="Catalogue"
-                title="Every work in the hall"
-                description="The same collection as a list, for a quick look."
-              />
-              <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {apps.map((app) => (
-                  <AppCard key={app.slug} app={app} />
-                ))}
-              </div>
-            </div>
-          </section>
-          <Suspense fallback={<SectionFallback />}>
-            <AboutSection />
-          </Suspense>
           <Suspense fallback={<SectionFallback />}>
             <ContributeSection />
           </Suspense>
