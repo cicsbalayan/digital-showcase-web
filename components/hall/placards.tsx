@@ -48,12 +48,12 @@ export function EntrancePlacard({ count, builders }: { count: number; builders: 
   return (
     <Stop id={ENTRANCE_ID}>
       <div className="pointer-events-auto max-w-xl">
-        <h2
+        <h1
           id={`${ENTRANCE_ID}-title`}
           className="font-display text-5xl leading-[0.95] font-semibold text-balance text-[#f6ecd2] sm:text-7xl"
         >
           The Hall of Fame
-        </h2>
+        </h1>
         <p className="mt-5 max-w-md text-base leading-relaxed text-pretty text-foreground/75">
           Every painting on these walls is an app designed, built and shipped by a student. Scroll
           to walk the hall. Each painting is filmed from its own angle, and you can switch cameras

@@ -10,7 +10,6 @@ import { cn } from "@/lib/utils"
 import { REPO_URL, SITE_NAME } from "@/lib/constants"
 
 const navLinks = [
-  { href: "/#home", label: "Home" },
   { href: "/#hall-of-fame", label: "Hall of Fame" },
   { href: "/#about", label: "About" },
   { href: "/#contribute", label: "Contribute" },

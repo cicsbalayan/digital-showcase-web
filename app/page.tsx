@@ -6,7 +6,6 @@ import { HallStage } from "@/components/hall/hall-stage"
 import { EntrancePlacard, ExhibitPlacard, ReservedPlacard } from "@/components/hall/placards"
 import { Navbar } from "@/components/navbar"
 import { SectionHeading } from "@/components/section-heading"
-import { Hero } from "@/components/sections/hero"
 import { countBuilders, getApprovedApps } from "@/lib/apps"
 
 const AboutSection = dynamic(() =>
@@ -40,14 +39,6 @@ export default function Page() {
       <Navbar />
       <HallStage apps={apps} />
       <main>
-        <div className="relative z-10 bg-background">
-          <Hero count={apps.length} />
-        </div>
-        <div
-          aria-hidden
-          className="pointer-events-none relative z-10 -mb-32 h-32 bg-gradient-to-b from-background to-transparent"
-        />
-
         <EntrancePlacard count={apps.length} builders={builders} />
         {apps.map((app, index) => (
           <ExhibitPlacard key={app.slug} app={app} index={index} />
