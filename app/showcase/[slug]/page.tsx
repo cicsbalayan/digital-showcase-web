@@ -4,15 +4,15 @@ import dynamic from "next/dynamic"
 import Link from "next/link"
 import Image from "next/image"
 import { notFound } from "next/navigation"
-import { ArrowLeft, ExternalLink, Globe, Info, ListChecks, Target, Users } from "lucide-react"
+import { ArrowLeft, ExternalLink, Globe } from "lucide-react"
 
+import { GiltFrame } from "@/components/gilt-frame"
 import { GithubIcon } from "@/components/github-icon"
 import { Navbar } from "@/components/navbar"
 import { ScreenshotLightboxWrapper } from "@/components/screenshot-lightbox-wrapper"
-import { Card, CardContent, CardDescription, CardTitle } from "@/components/ui/card"
-import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import { apps, getAppBySlug } from "@/lib/apps"
+import { apps, getAppBySlug, getApprovedApps } from "@/lib/apps"
+import { exhibitId } from "@/lib/hall"
 
 const SiteFooter = dynamic(() =>
   import("@/components/site-footer").then((module) => module.SiteFooter)
@@ -41,6 +41,9 @@ export async function generateMetadata({
   }
 }
 
+const action =
+  "inline-flex h-10 items-center gap-2 px-4 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#e2b85a] focus-visible:ring-offset-2 focus-visible:ring-offset-[#070a14]"
+
 export default async function AppDetailPage({
   params,
 }: {
@@ -53,125 +56,131 @@ export default async function AppDetailPage({
     notFound()
   }
 
+  const position = getApprovedApps().findIndex((item) => item.slug === app.slug)
+  const hung = position >= 0
+  const year = app.createdAt.slice(0, 4)
+  const [cover, ...studies] = app.screenshots
+
   const details = [
-    {
-      icon: Target,
-      title: "Purpose",
-      description: app.purpose,
-    },
-    {
-      icon: Users,
-      title: "Who it's for",
-      description: app.target,
-    },
-    {
-      icon: ListChecks,
-      title: "How it works",
-      description: app.howItWorks,
-    },
+    { title: "Purpose", description: app.purpose },
+    { title: "Who it's for", description: app.target },
+    { title: "How it works", description: app.howItWorks },
   ]
 
   return (
     <>
       <Navbar />
-      <main className="mx-auto w-full max-w-4xl px-6 py-16 sm:py-24">
-        <Link
-          href="/showcase"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <ArrowLeft className="size-4" />
-          Back to showcase
-        </Link>
+      <main className="relative overflow-hidden bg-[#070a14]">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 h-[36rem] bg-[radial-gradient(50%_60%_at_50%_0%,rgb(201_157_69/0.14),transparent_70%)]"
+        />
 
-        <header className="mt-8 flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
-          <div className="flex items-start gap-5">
-            <Image
-              src={app.icon}
-              alt={`${app.name} icon`}
-              width={64}
-              height={64}
-              unoptimized
-              loading="lazy"
-              className="size-16 shrink-0 rounded-2xl shadow-md"
-            />
-            <div>
-              <h1 className="font-heading text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-                {app.name}
-              </h1>
-              <p className="mt-2 text-base text-muted-foreground">{app.tagline}</p>
-              <p className="mt-3 text-sm text-muted-foreground/80">
-                by <span className="font-medium text-foreground">{app.author}</span>
-              </p>
-            </div>
-          </div>
+        <div className="relative mx-auto w-full max-w-5xl px-6 pt-12 pb-24 sm:pt-16">
+          <Link
+            href={hung ? `/showcase#${exhibitId(app.slug)}` : "/showcase"}
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-[#f3dc94]"
+          >
+            <ArrowLeft className="size-4" />
+            Back to the hall
+          </Link>
 
-          <div className="flex shrink-0 items-center gap-2">
-            {app.url ? (
-              <a
-                href={app.url}
-                target="_blank"
-                rel="noreferrer"
-                className={cn(buttonVariants(), "rounded-full")}
-              >
-                <Globe />
-                Open app
-              </a>
-            ) : null}
-            {app.github ? (
-              <a
-                href={app.github}
-                target="_blank"
-                rel="noreferrer"
-                className={cn(buttonVariants({ variant: "outline" }), "rounded-full")}
-              >
-                <GithubIcon />
-                Source
-                <ExternalLink />
-              </a>
-            ) : null}
-          </div>
-        </header>
+          {cover ? (
+            <figure className="mt-10">
+              <GiltFrame>
+                <Image
+                  src={cover}
+                  alt={`${app.name}, main screen`}
+                  width={1600}
+                  height={900}
+                  sizes="(min-width: 1024px) 960px, 100vw"
+                  preload
+                  className="block h-auto w-full"
+                />
+              </GiltFrame>
+            </figure>
+          ) : null}
 
-        <section className="mt-12">
-          <Card>
-            <CardContent>
-              <div className="flex items-center gap-2.5">
-                <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                  <Info className="size-4" />
-                </div>
-                <CardTitle className="font-heading">About</CardTitle>
+          <header className="mx-auto mt-12 grid max-w-3xl gap-8 sm:grid-cols-[1fr_auto] sm:items-end">
+            <div className="flex items-start gap-5">
+              <Image
+                src={app.icon}
+                alt=""
+                width={56}
+                height={56}
+                unoptimized
+                className="mt-1 size-14 shrink-0 rounded-xl ring-1 ring-[#e2b85a]/30"
+              />
+              <div>
+                {hung ? (
+                  <p className="font-display text-lg text-[#c9a24f] italic">
+                    No. {String(position + 1).padStart(2, "0")}
+                  </p>
+                ) : null}
+                <h1 className="font-display text-4xl leading-tight font-semibold text-balance text-[#f6ecd2] sm:text-5xl">
+                  {app.name}
+                </h1>
+                <p className="mt-2 font-display text-xl text-foreground/70 italic">
+                  {app.author}, {year}
+                </p>
               </div>
-              <CardDescription className="mt-3 leading-relaxed">
-                {app.description}
-              </CardDescription>
-            </CardContent>
-          </Card>
-        </section>
+            </div>
 
-        <section className="mt-6 grid gap-5 sm:grid-cols-2">
-          {details.map((detail) => (
-            <Card key={detail.title} className={detail.title === "How it works" ? "sm:col-span-2" : ""}>
-              <CardContent>
-                <div className="flex items-center gap-2.5">
-                  <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                    <detail.icon className="size-4" />
-                  </div>
-                  <CardTitle className="font-heading">{detail.title}</CardTitle>
+            <div className="flex flex-wrap gap-2">
+              {app.url ? (
+                <a
+                  href={app.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={cn(action, "bg-[#e2b85a] text-[#1d1a14] hover:bg-[#f3dc94]")}
+                >
+                  <Globe className="size-4" />
+                  Open app
+                </a>
+              ) : null}
+              {app.github ? (
+                <a
+                  href={app.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={cn(action, "border border-[#e2b85a]/35 text-[#f3dc94] hover:bg-[#e2b85a]/10")}
+                >
+                  <GithubIcon className="size-4" />
+                  Source
+                  <ExternalLink className="size-3.5 opacity-70" />
+                </a>
+              ) : null}
+            </div>
+          </header>
+
+          <div className="mx-auto mt-12 max-w-3xl border-t border-[#e2b85a]/20 pt-10">
+            <p className="font-display text-2xl leading-relaxed text-pretty text-[#efe6cf] sm:text-[1.7rem]">
+              {app.description}
+            </p>
+
+            <dl className="mt-12 grid gap-10 sm:grid-cols-2">
+              {details.map((detail) => (
+                <div
+                  key={detail.title}
+                  className={detail.title === "How it works" ? "sm:col-span-2" : undefined}
+                >
+                  <dt className="font-display text-xl font-semibold text-[#e2b85a]">{detail.title}</dt>
+                  <dd className="mt-2 max-w-prose text-base leading-relaxed text-pretty text-foreground/75">
+                    {detail.description}
+                  </dd>
                 </div>
-                <CardDescription className="mt-3 leading-relaxed">
-                  {detail.description}
-                </CardDescription>
-              </CardContent>
-            </Card>
-          ))}
-        </section>
+              ))}
+            </dl>
+          </div>
 
-        {app.screenshots.length > 0 ? (
-          <section className="mt-16">
-            <h2 className="font-heading text-2xl font-semibold tracking-tight">Screenshots</h2>
-            <ScreenshotLightboxWrapper screenshots={app.screenshots} name={app.name} />
-          </section>
-        ) : null}
+          {studies.length > 0 ? (
+            <section className="mt-20">
+              <h2 className="font-display text-3xl font-semibold text-[#f6ecd2]">More from this work</h2>
+              <p className="mt-2 text-sm text-muted-foreground">Select a screen to see it full size.</p>
+              <ScreenshotLightboxWrapper screenshots={studies} name={app.name} />
+            </section>
+          ) : null}
+        </div>
       </main>
       <Suspense fallback={<FooterFallback />}>
         <SiteFooter />

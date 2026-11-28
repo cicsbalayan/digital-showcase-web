@@ -5,6 +5,8 @@ import Image from "next/image"
 import { X } from "lucide-react"
 import { AnimatePresence, motion } from "motion/react"
 
+import { GiltFrame } from "@/components/gilt-frame"
+
 type ScreenshotLightboxProps = {
   screenshots: string[]
   name: string
@@ -44,24 +46,26 @@ export function ScreenshotLightbox({ screenshots, name }: ScreenshotLightboxProp
 
   return (
     <>
-      <div className="mt-6 grid gap-5 sm:grid-cols-2">
+      <div className="mt-8 grid gap-8 sm:grid-cols-2">
         {screenshots.map((screenshot, index) => (
           <button
             key={screenshot}
             type="button"
             onClick={() => setActiveIndex(index)}
             aria-label={`View screenshot ${index + 1} of ${name}`}
-            className="group overflow-hidden rounded-2xl border border-border bg-muted/40 text-left transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className="group text-left transition-transform duration-300 outline-none hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-[#e2b85a] focus-visible:ring-offset-4 focus-visible:ring-offset-[#070a14]"
           >
-            <Image
-              src={screenshot}
-              alt={`Screenshot of ${name}`}
-              width={1280}
-              height={720}
-              unoptimized
-              loading="lazy"
-              className="aspect-video w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-            />
+            <GiltFrame thin>
+              <Image
+                src={screenshot}
+                alt={`Screenshot of ${name}`}
+                width={1280}
+                height={720}
+                sizes="(min-width: 640px) 480px, 100vw"
+                loading="lazy"
+                className="aspect-video w-full object-cover object-top"
+              />
+            </GiltFrame>
           </button>
         ))}
       </div>
@@ -69,7 +73,7 @@ export function ScreenshotLightbox({ screenshots, name }: ScreenshotLightboxProp
       <AnimatePresence>
         {activeIndex !== null ? (
           <motion.div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-background/90 p-4 backdrop-blur-md sm:p-8"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#070a14]/95 p-4 backdrop-blur-md sm:p-8"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -92,7 +96,7 @@ export function ScreenshotLightbox({ screenshots, name }: ScreenshotLightboxProp
                 width={1280}
                 height={720}
                 unoptimized
-                className="max-h-full max-w-full rounded-2xl border border-border/60 object-contain shadow-2xl"
+                className="max-h-full max-w-full object-contain shadow-2xl ring-1 ring-[#e2b85a]/30"
               />
               <figcaption className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 text-sm text-muted-foreground">
                 {activeIndex + 1} / {screenshots.length}
