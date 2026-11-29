@@ -128,6 +128,26 @@
       "author": "Jasper Rosales",
       "status": "approved",
       "createdAt": "2026-11-29"
+    },
+    {
+      "slug": "dp-blast-generator",
+      "name": "DP Blast Generator",
+      "tagline": "Create personalized display pictures with ease.",
+      "description": "DP Blast Generator is a web-based application that allows users to create customized display pictures (DPs) for events, celebrations, campaigns, and organizational activities. It provides an accessible and convenient way to generate visually appealing profile pictures using customizable templates and design elements.",
+      "purpose": "To simplify the creation of personalized display pictures by providing users with an easy-to-use platform for generating and customizing event-themed profile pictures.",
+      "target": "Students, school organizations, event participants, and individuals who want to create personalized display pictures for events, campaigns, celebrations, and other activities.",
+      "howItWorks": "Users access the web application, select an available display picture template, and customize it with their preferred details or design elements. Once satisfied with the result, they can generate and download their personalized display picture for use on social media platforms.",
+      "icon": "/images/apps/dp-blast-generator/dp-blast-generator.ico",
+      "url": "https://digital-showcase-web.vercel.app/",
+      "platform": "web-app",
+      "screenshots": [
+        "/images/apps/dp-blast-generator/1.png",
+        "/images/apps/dp-blast-generator/2.png"
+      ],
+      "github": "https://github.com/cicsbalayan/digital-showcase-web.git",
+      "author": "Jasper Rosales",
+      "status": "approved",
+      "createdAt": "2026-11-29"
     }
   ]
 }
